@@ -17,6 +17,7 @@ Las dependencias de desarrollo se encuentran declaradas en `package.json`:
 | `typescript` | Compilador y verificacion de tipos de TypeScript |
 | `@types/node` | Tipos de Node.js para TypeScript |
 | `allure-playwright` | Reportero de resultados de Playwright para Allure |
+| `allure-commandline` | Generacion de reportes HTML de Allure |
 
 ## Instalacion
 
@@ -68,4 +69,22 @@ npx playwright test --ui
 npx playwright test --debug
 ```
 
-Los resultados de Allure se generan en `allure-results/`. Para generar y abrir un reporte visual de Allure se requiere tener instalado Allure Commandline.
+Generar y abrir el reporte de Allure localmente (requiere Java 17):
+
+```bash
+npx allure generate allure-results --clean --output allure-report
+npx allure open allure-report
+```
+
+## GitHub Actions y GitHub Pages
+
+El workflow `.github/workflows/playwright-pages.yml` ejecuta las pruebas en cada push a `main`, en pull requests hacia `main` y cuando se inicia manualmente desde GitHub Actions. Genera un reporte de Allure y lo conserva como artefacto durante 14 dias.
+
+Al hacer push a `main`, tambien publica el reporte en GitHub Pages. Para habilitar la primera publicacion:
+
+1. Sube el repositorio a GitHub y abre **Settings > Pages**.
+2. En **Build and deployment**, selecciona **GitHub Actions** como fuente.
+3. En **Settings > Actions > General**, permite los permisos requeridos para que los workflows escriban en Pages si el repositorio los tiene restringidos.
+4. Ejecuta el workflow o haz push a `main`. El enlace publicado aparecera en **Deployments** o en **Settings > Pages**.
+
+El reporte se publica solo desde `main`; los pull requests ejecutan las pruebas, pero no despliegan Pages.
